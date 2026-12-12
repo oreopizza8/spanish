@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스페인어 단어비 🌧️</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:linear-gradient(135deg,#1a0533 0%,#2d1b69 40%,#0d2a4a 100%);
+  color:#f0e6ff;
+  font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+  overflow:hidden;height:100vh;display:flex;flex-direction:column;align-items:stretch;user-select:none
+}
+
+/* Stars */
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--t) ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.05}to{opacity:.7}}
+
+/* Screens */
+.screen{
+  position:fixed;inset:0;
+  background:linear-gradient(160deg,rgba(26,5,51,.97) 0%,rgba(13,42,74,.97) 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:200
+}
+.screen h1{font-size:2.4rem;font-weight:800;color:#f9a8d4;letter-spacing:2px;text-shadow:0 2px 20px rgba(249,168,212,.4)}
+.screen p{color:#c4b5fd;font-size:.95rem;text-align:center;max-width:420px;line-height:1.7}
+
+.btn{
+  padding:11px 28px;border:none;
+  background:linear-gradient(135deg,#7c3aed,#a855f7);
+  color:#fff;font-family:inherit;font-size:.95rem;font-weight:700;
+  cursor:pointer;border-radius:50px;transition:all .2s;
+  box-shadow:0 4px 15px rgba(168,85,247,.35)
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(168,85,247,.5)}
+.btn:active{transform:translateY(0)}
+.btn.gold{background:linear-gradient(135deg,#d97706,#fbbf24);box-shadow:0 4px 15px rgba(251,191,36,.35)}
+.btn.gold:hover{box-shadow:0 6px 20px rgba(251,191,36,.5)}
+.btn.red{background:linear-gradient(135deg,#dc2626,#f87171);box-shadow:0 4px 15px rgba(248,113,113,.35)}
+.btn.red:hover{box-shadow:0 6px 20px rgba(248,113,113,.5)}
+.btn.blue{background:linear-gradient(135deg,#0369a1,#38bdf8);box-shadow:0 4px 15px rgba(56,189,248,.35)}
+.btn.blue:hover{box-shadow:0 6px 20px rgba(56,189,248,.5)}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+/* Game UI */
+#gameUI{display:none;flex-direction:column;width:100%;height:100vh}
+
+/* Top bar */
+#topBar{
+  display:flex;align-items:center;gap:14px;padding:6px 16px;
+  background:rgba(15,10,35,.85);backdrop-filter:blur(8px);
+  border-bottom:1px solid rgba(167,139,250,.2);font-size:.85rem;flex-shrink:0;flex-wrap:wrap
+}
+.hud-label{color:#8b5cf6;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.hud-val{color:#e9d5ff;font-weight:700}
+#livesDisplay{font-size:1rem;letter-spacing:1px}
+#comboVal{font-weight:700;transition:color .3s}
+.spacer{flex:1}
+.top-btn{
+  background:rgba(139,92,246,.2);border:1px solid rgba(139,92,246,.4);
+  color:#c4b5fd;padding:3px 10px;cursor:pointer;border-radius:20px;font-size:.78rem;
+  transition:all .2s
+}
+.top-btn:hover{background:rgba(139,92,246,.4);color:#fff}
+
+/* Status banners */
+#feverBanner,#freezeBanner{display:none;text-align:center;font-size:.88rem;font-weight:700;padding:4px;flex-shrink:0}
+#feverBanner{
+  background:linear-gradient(90deg,#f97316,#ec4899,#f97316);background-size:200%;
+  animation:feverBg 1s linear infinite;color:#fff;letter-spacing:3px
+}
+@keyframes feverBg{0%{background-position:0}100%{background-position:200%}}
+#freezeBanner{background:rgba(14,165,233,.2);color:#7dd3fc;letter-spacing:3px;animation:iceP .5s ease-in-out infinite alternate}
+@keyframes iceP{from{opacity:.6}to{opacity:1}}
+
+/* Game area */
+#gameArea{flex:1;position:relative;overflow:hidden;background:transparent}
+#gameArea.fever-bg{background:radial-gradient(ellipse at center,rgba(249,115,22,.08) 0%,transparent 70%)}
+
+/* Danger line */
+#dangerLine{
+  position:absolute;left:0;right:0;bottom:50px;height:2px;
+  background:repeating-linear-gradient(90deg,rgba(248,113,113,.6) 0,rgba(248,113,113,.6) 8px,transparent 8px,transparent 16px)
+}
+
+/* Blocks */
+.block{
+  position:absolute;padding:6px 14px;border-radius:20px;
+  font-size:13px;font-weight:700;white-space:nowrap;cursor:default;line-height:1.4;
+  backdrop-filter:blur(4px)
+}
+.block.normal{
+  background:rgba(16,185,129,.15);border:2px solid rgba(52,211,153,.7);
+  color:#6ee7b7;box-shadow:0 2px 12px rgba(52,211,153,.2),inset 0 1px 0 rgba(255,255,255,.1)
+}
+.block.boss{
+  background:rgba(217,119,6,.2);border:2px solid rgba(251,191,36,.85);
+  color:#fde68a;box-shadow:0 2px 16px rgba(251,191,36,.35),inset 0 1px 0 rgba(255,255,255,.15);
+  font-size:14px
+}
+.block.blind{
+  background:rgba(139,92,246,.2);border:2px solid rgba(167,139,250,.75);
+  color:#ddd6fe;box-shadow:0 2px 12px rgba(139,92,246,.25),inset 0 1px 0 rgba(255,255,255,.1)
+}
+.block.freeze{
+  background:rgba(14,165,233,.15);border:2px solid rgba(125,211,252,.75);
+  color:#bae6fd;box-shadow:0 2px 12px rgba(14,165,233,.25),inset 0 1px 0 rgba(255,255,255,.1)
+}
+.block.bomb{
+  background:rgba(220,38,38,.15);border:2px solid rgba(248,113,113,.75);
+  color:#fca5a5;box-shadow:0 2px 12px rgba(220,38,38,.25),inset 0 1px 0 rgba(255,255,255,.1)
+}
+.block.iced{filter:brightness(.65) saturate(.4) hue-rotate(170deg)}
+.block.pop{animation:blockPop .18s ease-out}
+@keyframes blockPop{0%{transform:scale(1.3);filter:brightness(2)}100%{transform:scale(1);filter:brightness(1)}}
+.block.word-reveal{
+  pointer-events:none;background:rgba(251,191,36,.15);
+  border:2px solid rgba(251,191,36,.8);color:#fde68a;
+  box-shadow:0 2px 16px rgba(251,191,36,.3);z-index:30;transition:opacity .5s ease;font-size:12px
+}
+#stagePopup{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:40}
+.stage-text{
+  font-size:3.2rem;font-weight:800;
+  background:linear-gradient(135deg,#fbbf24,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:3px;animation:stagePop 2.5s ease-out forwards;filter:drop-shadow(0 0 20px rgba(251,191,36,.6))
+}
+@keyframes stagePop{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.3);opacity:1}60%{transform:scale(1);opacity:1}100%{transform:scale(1.1);opacity:0}}
+#situationBanner{
+  position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  background:rgba(139,92,246,.25);backdrop-filter:blur(8px);
+  border:1px solid rgba(167,139,250,.5);color:#e9d5ff;
+  padding:5px 22px;border-radius:50px;font-size:.85rem;font-weight:700;
+  display:none;z-index:35;pointer-events:none;transition:opacity .5s ease
+}
+
+/* Combo popup */
+#comboPopup{
+  position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);
+  font-size:2.4rem;font-weight:800;
+  background:linear-gradient(135deg,#fbbf24,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 10px rgba(251,191,36,.5));
+  pointer-events:none;animation:cPop .6s ease-out forwards;z-index:50
+}
+@keyframes cPop{0%{transform:translate(-50%,-50%) scale(.5);opacity:1}60%{transform:translate(-50%,-50%) scale(1.2);opacity:1}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
+
+/* Feedback */
+#feedbackBanner{
+  flex-shrink:0;min-height:58px;
+  background:rgba(15,10,35,.8);backdrop-filter:blur(8px);
+  border-top:1px solid rgba(167,139,250,.2);
+  display:flex;align-items:center;justify-content:center;padding:6px 16px;text-align:center
+}
+#feedbackText{font-size:.93rem;color:#8b7aa8;line-height:1.5}
+.fb-pron{color:#6ee7b7;font-size:1.05rem;font-weight:700}
+.fb-es{color:#fde68a}
+.fb-ko{color:#c4b5fd}
+
+/* Input */
+#inputArea{
+  flex-shrink:0;display:flex;align-items:center;gap:8px;padding:8px 14px;
+  background:rgba(15,10,35,.85);backdrop-filter:blur(8px);
+  border-top:1px solid rgba(167,139,250,.2)
+}
+#gameInput{
+  flex:1;padding:10px 18px;
+  background:rgba(139,92,246,.1);
+  border:2px solid rgba(139,92,246,.5);
+  color:#e9d5ff;font-family:inherit;font-size:1rem;border-radius:50px;outline:none;
+  transition:border-color .2s,box-shadow .2s
+}
+#gameInput:focus{border-color:rgba(167,139,250,.9);box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+#gameInput::placeholder{color:rgba(139,92,246,.4)}
+#gameInput.wrong{border-color:#f87171;animation:shake .3s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* Ranking table */
+.rtable{border-collapse:collapse;min-width:380px;font-size:.9rem}
+.rtable th{color:#fde68a;border-bottom:1px solid rgba(167,139,250,.3);padding:8px 12px;text-align:center;font-weight:700}
+.rtable td{padding:7px 12px;text-align:center;color:#c4b5fd;border-bottom:1px solid rgba(139,92,246,.15)}
+.rtable tr:nth-child(1) td{color:#fde68a;font-weight:700}
+.rtable tr:nth-child(2) td{color:#e2e8f0}
+.rtable tr:nth-child(3) td{color:#fdba74}
+
+/* Name input */
+#nameRow{display:none;align-items:center;gap:8px}
+#playerName{
+  padding:8px 12px;background:rgba(217,119,6,.15);
+  border:2px solid rgba(251,191,36,.6);color:#fde68a;
+  font-family:inherit;font-size:1.1rem;border-radius:12px;
+  width:75px;text-align:center;text-transform:uppercase
+}
+#playerName:focus{outline:none;box-shadow:0 0 0 3px rgba(251,191,36,.2)}
+
+/* Help text */
+.help{color:#7c6f9e;font-size:.78rem;text-align:center;line-height:1.9}
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<!-- ── Start Screen ── -->
+<div id="startScreen" class="screen">
+  <h1>🌧️ 스페인어 단어비</h1>
+  <p>하늘에서 내려오는 스페인어 단어를<br>한글 발음으로 입력해서 없애세요 ✨</p>
+  <div class="btn-row">
+    <button class="btn blue" onclick="startGame('느림')">🐣 천천히</button>
+    <button class="btn" onclick="startGame('보통')">🐱 보통</button>
+    <button class="btn gold" onclick="startGame('빠름')">🐆 빠르게</button>
+  </div>
+  <button class="btn" style="margin-top:4px;background:linear-gradient(135deg,#b45309,#f59e0b)" onclick="showScreen('ranking')">🏆 명예의 전당</button>
+  <div class="help">
+    콤보 5배수 → 💜 블라인드 블록 (뜻만 보고 발음 입력)<br>
+    콤보 15 → 🔥 피버 타임 (오답 복습 &amp; 하트 회복!)<br>
+    단어 조합 완성 → ⭐ 보스 블록 (3배 점수!)<br>
+    ❄️ 얼음 블록 / 💣 폭탄 블록도 등장
+  </div>
+</div>
+
+<!-- ── Game Over Screen ── -->
+<div id="gameOverScreen" class="screen" style="display:none">
+  <h1 style="background:linear-gradient(135deg,#f87171,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 10px rgba(248,113,113,.4))">Game Over 😢</h1>
+  <div id="finalStats" style="color:#c4b5fd;line-height:2.4;text-align:center"></div>
+  <div id="nameRow">
+    <span style="color:#fde68a">이름(2자):</span>
+    <input id="playerName" maxlength="2" placeholder="AB">
+    <button class="btn gold" onclick="submitRanking()">등록</button>
+  </div>
+  <div class="btn-row">
+    <button class="btn" onclick="showScreen('ranking')">🏆 랭킹</button>
+    <button class="btn" onclick="showScreen('start')">🔄 다시 하기</button>
+  </div>
+</div>
+
+<!-- ── Ranking Screen ── -->
+<div id="rankingScreen" class="screen" style="display:none">
+  <h1 style="background:linear-gradient(135deg,#fbbf24,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 12px rgba(251,191,36,.4))">🏆 명예의 전당</h1>
+  <div id="rankingContent"></div>
+  <button class="btn" onclick="showScreen('start')">← 돌아가기</button>
+</div>
+
+<!-- ── Game UI ── -->
+<div id="gameUI">
+  <div id="topBar">
+    <span class="hud-label">점수</span><span class="hud-val" id="scoreVal">0</span>
+    <span id="livesDisplay">❤️❤️❤️❤️❤️</span>
+    <span class="hud-label">콤보</span><span id="comboVal" style="color:#888">0</span>
+    <span class="hud-label">최대</span><span class="hud-val" id="maxComboVal">0</span>
+    <span class="hud-label">스테이지</span><span class="hud-val" id="levelVal">1</span>
+    <span id="situationVal" style="font-size:.85rem;color:#a78bfa;margin-left:4px">—</span>
+    <div class="spacer"></div>
+    <button class="top-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
+    <button class="top-btn" onclick="confirmQuit()">■ 종료</button>
+  </div>
+  <div id="feverBanner">🔥 FEVER TIME! 피버 타임! 🔥</div>
+  <div id="freezeBanner">❄️ FREEZE! 빙결! ❄️</div>
+  <div id="gameArea">
+    <div id="dangerLine"></div>
+    <div id="stagePopup"></div>
+    <div id="situationBanner"></div>
+  </div>
+  <div id="feedbackBanner"><div id="feedbackText">✨ 한글 발음을 입력하고 Enter를 누르세요</div></div>
+  <div id="inputArea">
+    <input id="gameInput" type="text" placeholder="한글 발음 입력 후 Enter" autocomplete="off" spellcheck="false">
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────
+const WORDS = [
+  {pron:"끼에로",es:"Quiero",ko:"원해요 (주세요)"},
+  {pron:"뿌에도",es:"¿Puedo?",ko:"~할 수 있을까요?"},
+  {pron:"돈데 에스따",es:"¿Dónde está?",ko:"어디에 있나요?"},
+  {pron:"띠에네",es:"¿Tiene?",ko:"~이(가) 있나요?"},
+  {pron:"노 아이",es:"No hay",ko:"~이(가) 없어요"},
+  {pron:"노 엔띠엔도",es:"No entiendo",ko:"이해가 안 돼요"},
+  {pron:"노 세",es:"No sé",ko:"잘 모르겠어요"},
+  {pron:"메 구스따",es:"Me gusta",ko:"마음에 들어요"},
+  {pron:"노 메 구스따",es:"No me gusta",ko:"마음에 안 들어요"},
+  {pron:"꼰 이엘로",es:"Con hielo",ko:"얼음 넣어서"},
+  {pron:"신 삐깐떼",es:"Sin picante",ko:"맵지 않게"},
+  {pron:"신 실란뜨로",es:"Sin cilantro",ko:"고수 빼고"},
+  {pron:"아구아",es:"Agua",ko:"물"},
+  {pron:"에스또",es:"Esto",ko:"이것"},
+  {pron:"운 까페",es:"Un café",ko:"커피 한 잔"},
+  {pron:"엘 메누",es:"El menú",ko:"메뉴판"},
+  {pron:"라 꾸엔따",es:"La cuenta",ko:"계산서"},
+  {pron:"빠라 예바르",es:"Para llevar",ko:"포장해 주세요"},
+  {pron:"빠라 꼬메르 아끼",es:"Para comer aquí",ko:"먹고 갈게요"},
+  {pron:"부엔 쁘로베초",es:"¡Buen provecho!",ko:"맛있게 드세요!"},
+  {pron:"께 리꼬",es:"¡Qué rico!",ko:"정말 맛있어요!"},
+  {pron:"뗑고 암브레",es:"Tengo hambre",ko:"배고파요"},
+  {pron:"뗑고 셋",es:"Tengo sed",ko:"목말라요"},
+  {pron:"우나 세르비예따",es:"Una servilleta",ko:"냅킨 한 장"},
+  {pron:"꼰 따르헤따",es:"Con tarjeta",ko:"카드로"},
+  {pron:"엔 에펙띠보",es:"En efectivo",ko:"현금으로"},
+  {pron:"올라",es:"¡Hola!",ko:"안녕하세요!"},
+  {pron:"꼬모 에스따스",es:"¿Cómo estás?",ko:"어떻게 지내요?"},
+  {pron:"무이 비엔",es:"Muy bien",ko:"아주 잘 지내요"},
+  {pron:"무초 구스또",es:"¡Mucho gusto!",ko:"만나서 반갑습니다!"},
+  {pron:"아디오스",es:"¡Adiós!",ko:"안녕히 계세요!"},
+  {pron:"아스따 루에고",es:"¡Hasta luego!",ko:"나중에 봐요!"},
+  {pron:"아스따 마냐나",es:"¡Hasta mañana!",ko:"내일 봐요!"},
+  {pron:"무차스 그라시아스",es:"Muchas gracias",ko:"정말 고맙습니다"},
+  {pron:"데 나다",es:"¡De nada!",ko:"천만에요!"},
+  {pron:"뽀르 파보르",es:"Por favor",ko:"부탁합니다 (~해 주세요)"},
+  {pron:"로 시엔또",es:"¡Lo siento!",ko:"미안합니다!"},
+  {pron:"디스꿀뻬",es:"¡Disculpe!",ko:"실례합니다!"},
+  {pron:"뻬르돈",es:"Perdón",ko:"죄송합니다"},
+  {pron:"꼰 뻬르미소",es:"Con permiso",ko:"실례합니다 (지나갈 때)"},
+  {pron:"운 모멘또",es:"Un momento",ko:"잠시만요"},
+  {pron:"엘 바뇨",es:"El baño",ko:"화장실"},
+  {pron:"라 살리다",es:"La salida",ko:"출구"},
+  {pron:"빠사르",es:"Pasar",ko:"지나가다"},
+  {pron:"와이파이",es:"Wi-Fi",ko:"와이파이"},
+  {pron:"쁘로블레마",es:"Problema",ko:"문제"},
+  {pron:"아 라 데레차",es:"A la derecha",ko:"오른쪽으로"},
+  {pron:"아 라 이스끼에르다",es:"A la izquierda",ko:"왼쪽으로"},
+  {pron:"또도 렉또",es:"Todo recto",ko:"쭉 직진"},
+  {pron:"에스따 세르까",es:"Está cerca",ko:"가까워요"},
+  {pron:"에스따 레호스",es:"Está lejos",ko:"멀어요"},
+  {pron:"꽌또 꾸에스따",es:"¿Cuánto cuesta?",ko:"얼마예요?"},
+  {pron:"에스 무이 까로",es:"Es muy caro",ko:"너무 비싸요"},
+  {pron:"메 로 예보",es:"Me lo llevo",ko:"이걸로 살게요"},
+  {pron:"께 보니또",es:"¡Qué bonito!",ko:"정말 예쁘네요!"},
+  {pron:"부엔 비아헤",es:"¡Buen viaje!",ko:"즐거운 여행 되세요!"},
+  // 건강/긴급
+  {pron:"아유다",es:"¡Ayuda!",ko:"도와주세요!"},
+  {pron:"메 시엔또 말",es:"Me siento mal",ko:"몸이 안 좋아요"},
+  {pron:"뗑고 알레르히아",es:"Tengo alergia",ko:"알레르기가 있어요"},
+  {pron:"에스 우르헨떼",es:"Es urgente",ko:"급해요"},
+  {pron:"야마 알 메디꼬",es:"Llama al médico",ko:"의사 불러주세요"},
+  // 교통
+  {pron:"엘 메뜨로",es:"El metro",ko:"지하철"},
+  {pron:"라 에스따시온",es:"La estación",ko:"기차역"},
+  {pron:"운 비예떼",es:"Un billete",ko:"표 한 장"},
+  {pron:"알 아에로뿌에르또",es:"Al aeropuerto",ko:"공항으로"},
+  {pron:"아 께 오라",es:"¿A qué hora?",ko:"몇 시에요?"},
+  {pron:"라 엔뜨라다",es:"La entrada",ko:"입구"},
+  // 소통
+  {pron:"마스 데스빠시오",es:"Más despacio",ko:"더 천천히요"},
+  {pron:"오뜨라 베스",es:"Otra vez",ko:"다시 한번요"},
+  {pron:"꼬모 세 디세",es:"¿Cómo se dice?",ko:"뭐라고 해요?"},
+  {pron:"께 에스 에스또",es:"¿Qué es esto?",ko:"이게 뭐예요?"},
+  {pron:"에스또이 뻬르디도",es:"Estoy perdido",ko:"길을 잃었어요"},
+  {pron:"꽌도 아브레",es:"¿Cuándo abre?",ko:"언제 열어요?"},
+  {pron:"께 오라 에스",es:"¿Qué hora es?",ko:"지금 몇 시예요?"},
+  // 음식 추가
+  {pron:"신 아수까르",es:"Sin azúcar",ko:"설탕 없이"},
+  {pron:"꼰 레체",es:"Con leche",ko:"우유 넣어서"},
+  {pron:"에스또이 예노",es:"Estoy lleno",ko:"배불러요"},
+  {pron:"빠라 도스",es:"Para dos",ko:"두 명이에요"},
+  {pron:"에스따 살라도",es:"Está salado",ko:"짜요"},
+  {pron:"에스따 프리오",es:"Está frío",ko:"차가워요"},
+  {pron:"에스따 깔리엔떼",es:"Está caliente",ko:"뜨거워요"},
+  {pron:"신 글루뗀",es:"Sin gluten",ko:"글루텐 없이"},
+  {pron:"신 까르네",es:"Sin carne",ko:"고기 없이"},
+  // 쇼핑 추가
+  {pron:"아이 데스꾸엔또",es:"¿Hay descuento?",ko:"할인 있나요?"},
+  {pron:"에스 운 레갈로",es:"Es un regalo",ko:"선물이에요"},
+  {pron:"마스 그란데",es:"Más grande",ko:"더 큰 거요"},
+  {pron:"마스 뻬께뇨",es:"Más pequeño",ko:"더 작은 거요"},
+  {pron:"오뜨로 꼴로르",es:"Otro color",ko:"다른 색이요"},
+  {pron:"그라띠스",es:"Gratis",ko:"무료예요"},
+  // 감정/상태
+  {pron:"에스또이 비엔",es:"Estoy bien",ko:"괜찮아요"},
+  {pron:"에스또이 깐사도",es:"Estoy cansado",ko:"피곤해요"},
+  {pron:"께 디베르띠도",es:"¡Qué divertido!",ko:"재미있어요!"},
+  {pron:"노 임뽀르따",es:"No importa",ko:"상관없어요"},
+  {pron:"끌라로",es:"¡Claro!",ko:"물론이죠!"},
+  {pron:"데 아꾸에르도",es:"De acuerdo",ko:"알겠어요"},
+  {pron:"에소 에스",es:"¡Eso es!",ko:"맞아요!"},
+  {pron:"뗑고 쁘리사",es:"Tengo prisa",ko:"서두르고 있어요"},
+  // 날씨
+  {pron:"아세 프리오",es:"Hace frío",ko:"추워요"},
+  {pron:"아세 깔로르",es:"Hace calor",ko:"더워요"},
+  {pron:"에스따 누블라도",es:"Está nublado",ko:"흐려요"},
+  // 숙소
+  {pron:"라 아비따시온",es:"La habitación",ko:"객실"},
+  {pron:"라 야베",es:"La llave",ko:"열쇠"},
+  {pron:"라 삐시나",es:"La piscina",ko:"수영장"},
+  {pron:"에스따 아비에르또",es:"¿Está abierto?",ko:"영업 중인가요?"},
+  // 시간/기타
+  {pron:"운 미누또",es:"Un minuto",ko:"1분만요"},
+  {pron:"마냐나",es:"Mañana",ko:"내일"},
+  {pron:"아이에르",es:"Ayer",ko:"어제"},
+  {pron:"꼬모 세 예가",es:"¿Cómo se llega?",ko:"어떻게 가요?"},
+  {pron:"꼰 무초 구스또",es:"Con mucho gusto",ko:"기꺼이요"},
+  {pron:"이구알멘떼",es:"Igualmente",ko:"저도요"},
+  {pron:"꼬모 뗴 야마스",es:"¿Cómo te llamas?",ko:"이름이 뭐예요?"},
+];
+
+const RECIPES = [
+  {ing:["끼에로","아구아"],       r:{pron:"끼에로 아구아",        es:"Quiero agua",             ko:"물 주세요"}},
+  {ing:["끼에로","에스또"],       r:{pron:"끼에로 에스또",         es:"Quiero esto",             ko:"이것 주세요"}},
+  {ing:["끼에로","운 까페"],      r:{pron:"끼에로 운 까페",        es:"Quiero un café",          ko:"커피 한 잔 주세요"}},
+  {ing:["돈데 에스따","엘 바뇨"], r:{pron:"돈데 에스따 엘 바뇨",   es:"¿Dónde está el baño?",    ko:"화장실이 어디에 있나요?"}},
+  {ing:["돈데 에스따","라 살리다"],r:{pron:"돈데 에스따 라 살리다", es:"¿Dónde está la salida?",  ko:"출구가 어디에 있나요?"}},
+  {ing:["뿌에도","빠사르"],       r:{pron:"뿌에도 빠사르",         es:"¿Puedo pasar?",           ko:"지나가도 될까요?"}},
+  {ing:["띠에네","와이파이"],     r:{pron:"띠에네 와이파이",        es:"¿Tiene Wi-Fi?",           ko:"와이파이 있나요?"}},
+  {ing:["노 아이","쁘로블레마"],  r:{pron:"노 아이 쁘로블레마",    es:"No hay problema",         ko:"문제없어요"}},
+  {ing:["끼에로","운 비예떼"],       r:{pron:"끼에로 운 비예떼",       es:"Quiero un billete",        ko:"표 한 장 주세요"}},
+  {ing:["돈데 에스따","라 에스따시온"],r:{pron:"돈데 에스따 라 에스따시온",es:"¿Dónde está la estación?",  ko:"역이 어디에 있나요?"}},
+  {ing:["띠에네","라 야베"],         r:{pron:"띠에네 라 야베",         es:"¿Tiene la llave?",         ko:"열쇠 있나요?"}},
+  {ing:["끼에로","라 아비따시온"],   r:{pron:"끼에로 라 아비따시온",   es:"Quiero la habitación",     ko:"객실 부탁해요"}},
+];
+
+const SPEED_CFG = {
+  '느림': {speed:28,  interval:5000},
+  '보통': {speed:45,  interval:3800},
+  '빠름': {speed:68,  interval:2800},
+};
+
+const STAGE_THRESHOLDS  = [0,   500,  1200, 2500, 4500];
+const STAGE_SPEED_MULT  = [1.0, 1.5,  2.1,  2.9,  3.8];
+const STAGE_INT_MULT    = [1.0, 0.80, 0.63, 0.49, 0.38];
+const STAGE_BLIND_EVERY = [6,   5,    4,    3,    3   ];
+
+const WORD_MAP = Object.fromEntries(WORDS.map(w=>[w.pron,w]));
+
+const SITUATIONS = [
+  { emoji:'🍽️', name:'식당',
+    prons:['끼에로','아구아','에스또','운 까페','엘 메누','라 꾸엔따','빠라 예바르','빠라 꼬메르 아끼','부엔 쁘로베초','께 리꼬','뗑고 암브레','뗑고 셋','우나 세르비예따','꼰 따르헤따','엔 에펙띠보','꼰 이엘로','신 삐깐떼','신 실란뜨로','뽀르 파보르','로 시엔또','디스꿀뻬','운 모멘또','신 아수까르','꼰 레체','에스또이 예노','빠라 도스','에스따 살라도','에스따 프리오','에스따 깔리엔떼','신 글루뗀','신 까르네'] },
+  { emoji:'🗺️', name:'길 찾기',
+    prons:['돈데 에스따','엘 바뇨','라 살리다','빠사르','아 라 데레차','아 라 이스끼에르다','또도 렉또','에스따 세르까','에스따 레호스','뻬르돈','꼰 뻬르미소','디스꿀뻬','운 모멘또','노 엔띠엔도','노 세','뿌에도','뽀르 파보르','에스또이 뻬르디도','꼬모 세 예가','엘 메뜨로','라 에스따시온','라 엔뜨라다','아 께 오라','에스따 아비에르또','꽌도 아브레'] },
+  { emoji:'🛍️', name:'쇼핑',
+    prons:['꽌또 꾸에스따','에스 무이 까로','메 로 예보','께 보니또','메 구스따','노 메 구스따','띠에네','노 아이','에스또','끼에로','꼰 따르헤따','엔 에펙띠보','로 시엔또','뽀르 파보르','운 모멘또','아이 데스꾸엔또','에스 운 레갈로','마스 그란데','마스 뻬께뇨','오뜨로 꼴로르','그라띠스','에스따 아비에르또','꽌도 아브레'] },
+  { emoji:'👋', name:'인사',
+    prons:['올라','꼬모 에스따스','무이 비엔','무초 구스또','아디오스','아스따 루에고','아스따 마냐나','무차스 그라시아스','데 나다','뽀르 파보르','로 시엔또','뻬르돈','운 모멘또','꼰 뻬르미소','에스또이 비엔','께 디베르띠도','노 임뽀르따','끌라로','데 아꾸에르도','에소 에스','꼰 무초 구스또','이구알멘떼','꼬모 뗴 야마스','에스또이 깐사도'] },
+  { emoji:'✈️', name:'여행',
+    prons:['부엔 비아헤','와이파이','쁘로블레마','뿌에도','빠사르','뽀르 파보르','디스꿀뻬','운 모멘또','돈데 에스따','아 라 데레차','또도 렉또','띠에네','노 아이','노 세','운 비예떼','알 아에로뿌에르또','엘 메뜨로','라 에스따시온','아 께 오라','뗑고 쁘리사','마냐나','아이에르','아세 프리오','아세 깔로르','에스따 누블라도','에스또이 뻬르디도'] },
+  { emoji:'🏨', name:'숙소',
+    prons:['라 아비따시온','라 야베','라 삐시나','에스따 아비에르또','꽌도 아브레','운 모멘또','뽀르 파보르','디스꿀뻬','운 미누또','에스또이 비엔','노 임뽀르따','마냐나','아이에르','아세 프리오','아세 깔로르','에스따 누블라도','아 께 오라','운 비예떼','끼에로','라 꾸엔따'] },
+  { emoji:'🚨', name:'긴급',
+    prons:['아유다','메 시엔또 말','뗑고 알레르히아','에스 우르헨떼','야마 알 메디꼬','에스또이 뻬르디도','노 엔띠엔도','마스 데스빠시오','오뜨라 베스','뽀르 파보르','돈데 에스따','아 라 데레차','아 라 이스끼에르다','로 시엔또','뻬르돈','운 모멘또','꽌도 아브레','에스따 아비에르또','꼬모 세 디세','께 에스 에스또'] },
+];
+
+// ── STATE ─────────────────────────────────────────────────
+let blocks=[], score=0, lives=5, combo=0, maxCombo=0, level=1, currentStage=1;
+let isFrozen=false, freezeMs=0;
+let isFever=false,  feverMs=0, feverLifeGiven=false;
+let missedPool=[], clearedHist=new Set(), bossQueue=[];
+let nextBlind=false, idCtr=0, gameRunning=false, muted=false;
+let selectedSpeed='보통', basePx=70, baseInterval=2800;
+let lastSpawn=0, lastTs=0, rafId=null, dangerY=0;
+let currentSit=null, sitTimer=0;
+
+// ── DOM ───────────────────────────────────────────────────
+const gameArea   = document.getElementById('gameArea');
+const scoreEl    = document.getElementById('scoreVal');
+const livesEl    = document.getElementById('livesDisplay');
+const comboEl    = document.getElementById('comboVal');
+const maxCEl     = document.getElementById('maxComboVal');
+const levelEl    = document.getElementById('levelVal');
+const feedEl     = document.getElementById('feedbackText');
+const gameInput  = document.getElementById('gameInput');
+const feverBan   = document.getElementById('feverBanner');
+const freezeBan  = document.getElementById('freezeBanner');
+
+// ── SCREENS ───────────────────────────────────────────────
+function showScreen(name){
+  ['startScreen','gameOverScreen','rankingScreen'].forEach(id=>{
+    document.getElementById(id).style.display='none';
+  });
+  document.getElementById('gameUI').style.display='none';
+  if(name==='start')   document.getElementById('startScreen').style.display='flex';
+  if(name==='gameover')document.getElementById('gameOverScreen').style.display='flex';
+  if(name==='ranking'){renderRanking();document.getElementById('rankingScreen').style.display='flex';}
+  if(name==='game')    document.getElementById('gameUI').style.display='flex';
+}
+
+// ── SPEECH ────────────────────────────────────────────────
+function speak(text){
+  if(muted||!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  const vs=speechSynthesis.getVoices();
+  u.voice=vs.find(v=>v.lang==='es-MX')||vs.find(v=>v.lang==='es-ES')||vs.find(v=>v.lang.startsWith('es'))||null;
+  u.lang='es-MX'; u.rate=0.9;
+  speechSynthesis.speak(u);
+}
+function toggleMute(){
+  muted=!muted;
+  document.getElementById('muteBtn').textContent=muted?'🔇':'🔊';
+  if(muted)speechSynthesis.cancel();
+}
+
+// ── SOUND FX (Web Audio API) ──────────────────────────────
+let audioCtx=null;
+function getAudio(){
+  if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playCorrect(isBoss=false){
+  if(muted) return;
+  try{
+    const ctx=getAudio(), now=ctx.currentTime;
+    if(isBoss){
+      [[0,880],[0.13,1100],[0.26,1320]].forEach(([t,f])=>{
+        const o=ctx.createOscillator(), g=ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.type='sine'; o.frequency.setValueAtTime(f,now+t);
+        g.gain.setValueAtTime(.22,now+t); g.gain.exponentialRampToValueAtTime(.001,now+t+.3);
+        o.start(now+t); o.stop(now+t+.3);
+      });
+    } else {
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type='sine';
+      o.frequency.setValueAtTime(660,now);
+      o.frequency.exponentialRampToValueAtTime(880,now+.08);
+      g.gain.setValueAtTime(.22,now); g.gain.exponentialRampToValueAtTime(.001,now+.22);
+      o.start(now); o.stop(now+.22);
+    }
+  }catch(e){}
+}
+function playWrong(){
+  if(muted) return;
+  try{
+    const ctx=getAudio(), now=ctx.currentTime;
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type='sawtooth';
+    o.frequency.setValueAtTime(220,now);
+    o.frequency.exponentialRampToValueAtTime(100,now+.18);
+    g.gain.setValueAtTime(.15,now); g.gain.exponentialRampToValueAtTime(.001,now+.18);
+    o.start(now); o.stop(now+.18);
+  }catch(e){}
+}
+function playMiss(){
+  if(muted) return;
+  try{
+    const ctx=getAudio(), now=ctx.currentTime;
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type='triangle';
+    o.frequency.setValueAtTime(160,now);
+    o.frequency.exponentialRampToValueAtTime(70,now+.28);
+    g.gain.setValueAtTime(.18,now); g.gain.exponentialRampToValueAtTime(.001,now+.28);
+    o.start(now); o.stop(now+.28);
+  }catch(e){}
+}
+
+// ── KOREAN NORMALIZATION ──────────────────────────────────
+// ㅐ(1)→ㅔ(5), ㅒ(3)→ㅖ(7) 로 통일해서 오타 허용
+function normalizeKorean(str){
+  return str.split('').map(ch=>{
+    const c=ch.charCodeAt(0);
+    if(c<0xAC00||c>0xD7A3)return ch;
+    const off=c-0xAC00, fin=off%28, rem=Math.floor(off/28);
+    const vow=rem%21, ini=Math.floor(rem/21);
+    const nv=vow===1?5:vow===3?7:vow;
+    return nv===vow?ch:String.fromCharCode(0xAC00+(ini*21+nv)*28+fin);
+  }).join('');
+}
+
+// ── STAGE HELPERS ─────────────────────────────────────────
+function getStageIdx(){
+  for(let i=STAGE_THRESHOLDS.length-1;i>=0;i--)
+    if(score>=STAGE_THRESHOLDS[i])return i;
+  return 0;
+}
+function getCurrentSpeed(){
+  const si=getStageIdx();
+  const sub=Math.floor((score-STAGE_THRESHOLDS[si])/150);
+  return basePx*STAGE_SPEED_MULT[si]+sub*2;
+}
+function getCurrentInterval(){
+  return Math.max(800, Math.round(baseInterval*STAGE_INT_MULT[getStageIdx()]));
+}
+
+// ── SITUATION ────────────────────────────────────────────
+const SIT_DURATION=25000;
+
+function pickSituation(){
+  const others=SITUATIONS.filter(s=>s!==currentSit);
+  currentSit=others[Math.floor(Math.random()*others.length)];
+  const lbl=document.getElementById('situationVal');
+  if(lbl) lbl.textContent=`${currentSit.emoji} ${currentSit.name}`;
+  const ban=document.getElementById('situationBanner');
+  if(!ban)return;
+  ban.textContent=`${currentSit.emoji}  ${currentSit.name}`;
+  ban.style.opacity='1'; ban.style.display='block';
+  setTimeout(()=>{ban.style.opacity='0';},1800);
+  setTimeout(()=>{ban.style.display='none';},2300);
+}
+
+function getSituationWord(){
+  if(!currentSit) return WORDS[Math.floor(Math.random()*WORDS.length)];
+  if(Math.random()<0.15) return WORDS[Math.floor(Math.random()*WORDS.length)];
+  const pool=currentSit.prons.map(p=>WORD_MAP[p]).filter(Boolean);
+  return pool.length ? pool[Math.floor(Math.random()*pool.length)]
+                     : WORDS[Math.floor(Math.random()*WORDS.length)];
+}
+
+// ── BLOCKS ────────────────────────────────────────────────
+function makeBlock(data, type){
+  const displayText =
+    type==='blind' ? `[뜻] ${data.ko}` :
+    type==='freeze'? `❄️ ${data.pron}` :
+    type==='bomb'  ? `💣 ${data.pron}` :
+    type==='boss'  ? `⭐ ${data.pron}` :
+    data.pron;
+
+  const areaW = gameArea.clientWidth||window.innerWidth;
+  const estW  = Math.min(Math.max(displayText.length*12+36, 90), areaW-20);
+  const x     = Math.random()*(areaW-estW-10)+5;
+  const spd   = isFever ? getCurrentSpeed()*0.6 : getCurrentSpeed();
+
+  const el = document.createElement('div');
+  el.className = `block ${type}`;
+  el.textContent = displayText;
+  gameArea.appendChild(el);
+
+  const blk = {id:idCtr++, pron:data.pron, es:data.es, ko:data.ko,
+                x, y:-50, speed:spd, type, displayText, el};
+  el.style.left=`${x}px`;
+  el.style.top =`${blk.y}px`;
+  blocks.push(blk);
+}
+
+function spawn(){
+  if(!gameRunning)return;
+  spawnOne();
+  // 스테이지 3+ 에서 25% 확률로 블록 2개 동시 소환
+  if(getStageIdx()>=2&&Math.random()<0.25) spawnOne();
+}
+
+function spawnOne(){
+  let data, type='normal';
+  if(bossQueue.length>0){
+    data=bossQueue.shift(); type='boss';
+  } else if(isFever && missedPool.length>0){
+    data=missedPool[Math.floor(Math.random()*missedPool.length)];
+  } else {
+    data=getSituationWord();
+    const r=Math.random();
+    if(r<.10) type='freeze';
+    else if(r<.20) type='bomb';
+    else {
+      if(nextBlind){type='blind';nextBlind=false;}
+    }
+  }
+  makeBlock(data, type);
+}
+
+function removeBlock(id, animate=true){
+  const i=blocks.findIndex(b=>b.id===id);
+  if(i===-1)return;
+  const blk=blocks[i];
+  if(animate){
+    blk.el.classList.add('pop');
+    setTimeout(()=>blk.el&&blk.el.remove(),160);
+  } else {
+    blk.el&&blk.el.remove();
+  }
+  blocks.splice(i,1);
+}
+
+function removeBlockWithReveal(blk, duration=2000){
+  const i=blocks.findIndex(b=>b.id===blk.id);
+  if(i===-1)return;
+  blocks.splice(i,1);
+  const el=blk.el;
+  if(!el)return;
+  el.className='block word-reveal';
+  el.textContent=blk.ko;
+  const fadeAt=Math.max(duration-500, Math.round(duration*0.7));
+  setTimeout(()=>{ if(el.parentNode) el.style.opacity='0'; }, fadeAt);
+  setTimeout(()=>{ el.remove(); }, duration);
+}
+
+// ── GAME LOOP ─────────────────────────────────────────────
+function getInterval(){
+  return getCurrentInterval();
+}
+
+function gameLoop(ts){
+  if(!gameRunning)return;
+  const dt=Math.min(ts-lastTs,100);
+  lastTs=ts;
+
+  // timers
+  if(isFrozen){
+    freezeMs-=dt;
+    if(freezeMs<=0){
+      isFrozen=false;
+      freezeBan.style.display='none';
+      blocks.forEach(b=>b.el&&b.el.classList.remove('iced'));
+    }
+  }
+  if(isFever){
+    feverMs-=dt;
+    if(feverMs<=0) endFever();
+  }
+
+  // situation rotation (fever 중 일시 정지)
+  if(!isFever){
+    sitTimer+=dt;
+    if(sitTimer>=SIT_DURATION){ sitTimer=0; pickSituation(); }
+  }
+
+  // spawn
+  if(ts-lastSpawn>getInterval()){
+    spawn(); lastSpawn=ts;
+  }
+
+  // move blocks
+  if(!isFrozen){
+    const floor=[];
+    for(const b of blocks){
+      b.y+=b.speed*(dt/1000);
+      b.el.style.top=`${b.y}px`;
+      if(b.y+38>=dangerY) floor.push(b);
+    }
+    floor.forEach(b=>missBlock(b));
+  }
+
+  rafId=requestAnimationFrame(gameLoop);
+}
+
+// ── MISS ──────────────────────────────────────────────────
+function missBlock(blk){
+  if(!missedPool.find(w=>w.pron===blk.pron))
+    missedPool.push({pron:blk.pron,es:blk.es,ko:blk.ko});
+
+  removeBlock(blk.id,false);
+  playMiss();
+  lives--;
+  combo=0; nextBlind=false;
+  updateHUD();
+
+  // brief flash
+  gameArea.style.background='radial-gradient(ellipse at center,rgba(220,38,38,.15) 0%,transparent 60%)';
+  setTimeout(()=>{ gameArea.style.background=''; if(isFever)gameArea.classList.add('fever-bg'); },250);
+
+  if(lives<=0) doGameOver();
+}
+
+// ── INPUT ─────────────────────────────────────────────────
+gameInput.addEventListener('keydown',e=>{ if(e.key==='Enter') handleInput(); });
+
+// 받아쓰기/음성 입력 자동 제출: 🎤 켜진 상태에서 입력이 1.1초간 없으면 자동 Enter
+let dictTimer=null;
+gameInput.addEventListener('input',()=>{
+  if(!gameRunning)return;
+  clearTimeout(dictTimer);
+  if(gameInput.value.trim())
+    dictTimer=setTimeout(handleInput, voiceActive ? 1100 : 2500);
+});
+
+function handleInput(){
+  if(!gameRunning)return;
+  const val=gameInput.value.trim();
+  gameInput.value='';
+  if(!val)return;
+
+  // find lowest (highest y) matching block
+  const nVal=normalizeKorean(val);
+  let best=null, bestY=-Infinity;
+  for(const b of blocks){
+    if(normalizeKorean(b.pron)===nVal && b.y>bestY){ bestY=b.y; best=b; }
+  }
+
+  if(!best){
+    gameInput.classList.add('wrong');
+    setTimeout(()=>gameInput.classList.remove('wrong'),350);
+    playWrong();
+    return;
+  }
+  clearBlock(best);
+}
+
+// ── CLEAR BLOCK ───────────────────────────────────────────
+function clearBlock(blk){
+  const {id,pron,es,ko,type}=blk;
+
+  if(type==='freeze'){
+    removeBlockWithReveal(blk);
+    doFreeze();
+    playCorrect();
+    addScore(calcPts(10));
+    setFeedback(`❄️ FREEZE! <span class="fb-pron">${pron}</span> · <span class="fb-es">${es}</span> · <span class="fb-ko">${ko}</span>`);
+    speak(es);
+    doCombo();
+
+  } else if(type==='bomb'){
+    const all=[...blocks];
+    all.forEach(b=>removeBlockWithReveal(b,1200));
+    playCorrect();
+    const pts=all.length*10+calcPts(10);
+    addScore(pts);
+    const list=all.map(b=>`${b.es} - ${b.ko}`).join(' / ');
+    setFeedback(`💣 BOMB! <span class="fb-es">+${pts}점</span> · <span class="fb-ko">${list||'없음'}</span>`);
+    speak(es);
+    doCombo();
+
+  } else if(type==='boss'){
+    removeBlockWithReveal(blk);
+    playCorrect(true);
+    addScore(calcPts(30));
+    setFeedback(`⭐ BOSS! <span class="fb-pron">${pron}</span> · <span class="fb-es">${es}</span> · <span class="fb-ko">${ko}</span> <span class="fb-es">+${calcPts(30)}점</span>`);
+    speak(es);
+    doCombo();
+
+  } else {
+    // normal or blind
+    removeBlockWithReveal(blk);
+    addScore(calcPts(10));
+    playCorrect();
+    setFeedback(`<span class="fb-pron">${pron}</span> · <span class="fb-es">${es}</span> · <span class="fb-ko">${ko}</span>`);
+    speak(es);
+
+    clearedHist.add(pron);
+    // remove from missed pool
+    const mi=missedPool.findIndex(w=>w.pron===pron);
+    if(mi!==-1){
+      missedPool.splice(mi,1);
+      if(isFever&&missedPool.length===0){gainLife();feverLifeGiven=true;}
+    }
+    checkRecipes();
+    doCombo();
+  }
+
+  checkStage();
+  updateHUD();
+}
+
+// ── COMBO ─────────────────────────────────────────────────
+function doCombo(){
+  combo++;
+  if(combo>maxCombo)maxCombo=combo;
+  if(combo>=3) showComboPopup();
+  const blindEvery=STAGE_BLIND_EVERY[getStageIdx()];
+  if(combo>0&&combo%blindEvery===0) nextBlind=true;
+  if(combo>0&&combo%15===0&&!isFever) triggerFever();
+  updateHUD();
+}
+
+function showComboPopup(){
+  document.getElementById('comboPopup')?.remove();
+  const p=document.createElement('div');
+  p.id='comboPopup'; p.textContent=`${combo} COMBO!`;
+  gameArea.appendChild(p);
+  setTimeout(()=>p.remove(),620);
+}
+
+// ── FEVER ─────────────────────────────────────────────────
+function triggerFever(){
+  isFever=true; feverMs=10000; feverLifeGiven=false;
+  feverBan.style.display='block';
+  gameArea.classList.add('fever-bg');
+}
+function endFever(){
+  isFever=false;
+  feverBan.style.display='none';
+  gameArea.classList.remove('fever-bg');
+  if(!feverLifeGiven){gainLife();feverLifeGiven=true;}
+}
+
+// ── FREEZE ────────────────────────────────────────────────
+function doFreeze(){
+  isFrozen=true; freezeMs=3000;
+  freezeBan.style.display='block';
+  blocks.forEach(b=>b.el&&b.el.classList.add('iced'));
+}
+
+// ── RECIPES ───────────────────────────────────────────────
+function checkRecipes(){
+  for(const rec of RECIPES){
+    if(rec.ing.every(i=>clearedHist.has(i))){
+      bossQueue.push({pron:rec.r.pron,es:rec.r.es,ko:rec.r.ko});
+      rec.ing.forEach(i=>clearedHist.delete(i));
+    }
+  }
+}
+
+// ── SCORING ───────────────────────────────────────────────
+function calcPts(base){return base*Math.min(Math.floor(combo/5)+1,5);}
+function addScore(pts){score+=pts; updateHUD();}
+function checkStage(){
+  const si=getStageIdx(), ns=si+1;
+  if(ns>currentStage){
+    currentStage=ns;
+    showStageTransition(currentStage);
+  }
+}
+function showStageTransition(s){
+  const p=document.getElementById('stagePopup');
+  p.innerHTML=`<div class="stage-text">⚡ STAGE ${s}</div>`;
+  setTimeout(()=>{p.innerHTML='';},2500);
+}
+
+// ── LIVES ─────────────────────────────────────────────────
+function gainLife(){
+  if(lives<5){lives++;updateHUD();setFeedback(`<span style="color:#ff6b6b">❤️ 생명 회복! (${lives}/5)</span>`);}
+}
+
+// ── HUD ───────────────────────────────────────────────────
+function updateHUD(){
+  scoreEl.textContent=score.toLocaleString();
+  livesEl.textContent='❤️'.repeat(lives)+'🖤'.repeat(Math.max(0,5-lives));
+  comboEl.textContent=combo;
+  comboEl.style.color=combo>=15?'#f97316':combo>=10?'#fbbf24':combo>=5?'#6ee7b7':'#7c6f9e';
+  maxCEl.textContent=maxCombo;
+  levelEl.textContent=currentStage;
+}
+
+// ── FEEDBACK ──────────────────────────────────────────────
+let fbTimer=null;
+function setFeedback(html){
+  feedEl.innerHTML=html;
+  clearTimeout(fbTimer);
+  fbTimer=setTimeout(()=>{feedEl.innerHTML='✨ 한글 발음을 입력하고 Enter를 누르세요';},4500);
+}
+
+// ── RANKING ───────────────────────────────────────────────
+const RK='spanish_rain_ranking';
+function getRanking(){try{return JSON.parse(localStorage.getItem(RK))||[];}catch{return[];}}
+function saveRanking(name){
+  const r=getRanking();
+  r.push({name:(name||'AA').toUpperCase().slice(0,2),score,maxCombo,speed:selectedSpeed,
+           date:new Date().toISOString().slice(0,10)});
+  r.sort((a,b)=>b.score-a.score); r.splice(5);
+  localStorage.setItem(RK,JSON.stringify(r));
+}
+function renderRanking(){
+  const r=getRanking();
+  if(!r.length){document.getElementById('rankingContent').innerHTML='<p style="color:#666">아직 기록이 없습니다.</p>';return;}
+  const med=['🥇','🥈','🥉','4위','5위'];
+  document.getElementById('rankingContent').innerHTML=
+    '<table class="rtable"><thead><tr><th>순위</th><th>이름</th><th>점수</th><th>최대콤보</th><th>속도</th><th>날짜</th></tr></thead><tbody>'+
+    r.map((e,i)=>`<tr><td>${med[i]}</td><td>${e.name}</td><td>${e.score.toLocaleString()}</td><td>${e.maxCombo}</td><td>${e.speed}</td><td>${e.date}</td></tr>`).join('')+
+    '</tbody></table>';
+}
+function checkQualify(){
+  const r=getRanking();
+  if(r.length<5||score>r[r.length-1].score)
+    document.getElementById('nameRow').style.display='flex';
+}
+function submitRanking(){
+  saveRanking(document.getElementById('playerName').value.trim());
+  document.getElementById('nameRow').style.display='none';
+  document.getElementById('playerName').value='';
+}
+
+// ── GAME FLOW ─────────────────────────────────────────────
+function startGame(speed){
+  selectedSpeed=speed;
+  const cfg=SPEED_CFG[speed];
+  basePx=cfg.speed; baseInterval=cfg.interval;
+
+  // clear blocks
+  blocks.forEach(b=>b.el&&b.el.remove());
+  blocks=[]; score=0; lives=5; combo=0; maxCombo=0; level=1; currentStage=1;
+  isFrozen=false; freezeMs=0; isFever=false; feverMs=0; feverLifeGiven=false;
+  missedPool=[]; clearedHist=new Set(); bossQueue=[];
+  nextBlind=false; idCtr=0; lastSpawn=0; lastTs=0;
+  currentSit=null; sitTimer=0;
+  document.getElementById('stagePopup').innerHTML='';
+
+  gameArea.className='';
+  feverBan.style.display='none'; freezeBan.style.display='none';
+  gameInput.style.borderColor='rgba(139,92,246,.5)';
+  feedEl.innerHTML='✨ 한글 발음을 입력하고 Enter를 누르세요';
+
+  showScreen('game');
+  updateHUD();
+
+  // wait one frame so gameArea has dimensions
+  requestAnimationFrame(ts=>{
+    dangerY=gameArea.clientHeight-55;
+    lastTs=ts; lastSpawn=ts;
+    gameRunning=true;
+    gameInput.focus();
+    pickSituation();
+    rafId=requestAnimationFrame(gameLoop);
+  });
+}
+
+function doGameOver(){
+  gameRunning=false;
+  cancelAnimationFrame(rafId);
+  blocks.forEach(b=>b.el&&b.el.remove()); blocks=[];
+  document.getElementById('finalStats').innerHTML=`
+    <div>점수: <strong style="color:#6ee7b7;font-size:1.4rem">${score.toLocaleString()}</strong></div>
+    <div>최대 콤보: <strong style="color:#fde68a">${maxCombo}</strong></div>
+    <div>도달 스테이지: <strong style="color:#93c5fd">${currentStage}</strong></div>
+    <div>선택 속도: <strong style="color:#c4b5fd">${selectedSpeed}</strong></div>`;
+  document.getElementById('nameRow').style.display='none';
+  showScreen('gameover');
+  checkQualify();
+}
+
+function confirmQuit(){
+  if(confirm('게임을 종료하시겠습니까?')){
+    gameRunning=false; cancelAnimationFrame(rafId);
+    blocks.forEach(b=>b.el&&b.el.remove()); blocks=[];
+    feverBan.style.display='none'; freezeBan.style.display='none';
+    gameArea.className='';
+    showScreen('start');
+  }
+}
+
+// ── VOICE INPUT ───────────────────────────────────────────
+let recognition=null, voiceActive=false;
+
+function setupWebSpeech(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return false;
+  try{
+    recognition=new SR();
+    recognition.lang='ko-KR';
+    recognition.continuous=true;
+    recognition.interimResults=false;
+    recognition.onresult=e=>{
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        if(e.results[i].isFinal) matchVoice(e.results[i][0].transcript.trim());
+      }
+    };
+    recognition.onerror=e=>{
+      // not-allowed = 권한 거부 or file:// 차단 → 받아쓰기 모드만 유지
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+        setFeedback('🎤 마이크 차단됨 — <span style="color:#ffd700">Safari로 열면 바로 작동</span>합니다 (Chrome은 localhost 필요)');
+      }
+      if(e.error==='aborted'&&voiceActive) setTimeout(()=>{try{recognition&&recognition.start();}catch(e){}},300);
+    };
+    recognition.onend=()=>{ if(voiceActive) setTimeout(()=>{try{recognition&&recognition.start();}catch(e){}},100); };
+    return true;
+  }catch(e){return false;}
+}
+
+function toggleVoice(){
+  voiceActive=!voiceActive;
+  const btn=document.getElementById('voiceBtn');
+
+  if(voiceActive){
+    btn.textContent='🎙️'; btn.classList.add('active');
+
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    const isFile=location.protocol==='file:';
+
+    if(SR&&!isFile){
+      // localhost/HTTPS 또는 Safari(file:// 허용): Web Speech API
+      if(!recognition) setupWebSpeech();
+      try{ recognition&&recognition.start(); }catch(e){}
+      setFeedback('🎤 음성 인식 켜짐 — 한글 발음으로 말하세요');
+    } else if(SR&&isFile){
+      // Chrome file:// → Safari 권장
+      if(!recognition) setupWebSpeech();
+      try{ recognition&&recognition.start(); }catch(e){}
+      setFeedback('🎤 Chrome + file:// 는 마이크 차단됨 — <span style="color:#ffd700">Safari로 열면 바로 작동</span>합니다');
+    } else {
+      setFeedback('🎤 이 브라우저는 음성 미지원 — Safari 또는 Chrome(localhost) 사용');
+    }
+
+  } else {
+    if(recognition){try{recognition.stop();}catch(e){}}
+    btn.textContent='🎤'; btn.classList.remove('active');
+    clearTimeout(dictTimer);
+  }
+
+  // 🎤 버튼 클릭 후 입력창 포커스 복구 (받아쓰기 대상 창 유지)
+  setTimeout(()=>{ if(gameRunning) gameInput.focus(); }, 50);
+}
+
+function matchVoice(text){
+  if(!gameRunning)return;
+  const nText=normalizeKorean(text.replace(/\s+/g,''));
+  let best=null, bestY=-Infinity;
+  for(const b of blocks){
+    if(normalizeKorean(b.pron.replace(/\s+/g,''))===nText&&b.y>bestY){
+      bestY=b.y; best=b;
+    }
+  }
+  if(best){
+    gameInput.value=text;
+    setTimeout(()=>{if(gameInput.value===text)gameInput.value='';},700);
+    clearBlock(best);
+  }
+}
+
+// ── STARS ─────────────────────────────────────────────────
+function makeStars(){
+  const c=document.getElementById('stars');
+  const colors=['#fff','#fce7f3','#ede9fe','#dbeafe','#d1fae5','#fef3c7'];
+  for(let i=0;i<90;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    s.style.left=`${Math.random()*100}%`;
+    s.style.top=`${Math.random()*100}%`;
+    s.style.setProperty('--t',`${1.5+Math.random()*3.5}s`);
+    const sz=Math.random()<.25?2.5:Math.random()<.5?1.5:1;
+    s.style.width=s.style.height=`${sz}px`;
+    s.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.appendChild(s);
+  }
+}
+
+// ── RESIZE ────────────────────────────────────────────────
+window.addEventListener('resize',()=>{
+  if(gameRunning) dangerY=gameArea.clientHeight-55;
+});
+
+// ── INIT ──────────────────────────────────────────────────
+window.addEventListener('load',()=>{
+  makeStars();
+  speechSynthesis.getVoices();
+  speechSynthesis.addEventListener('voiceschanged',()=>{});
+  showScreen('start');
+});
+</script>
+</body>
+</html>
