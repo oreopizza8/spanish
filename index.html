@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
 <title>스페인어 단어비 🌧️</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -64,6 +64,8 @@ body{
   transition:all .2s
 }
 .top-btn:hover{background:rgba(139,92,246,.4);color:#fff}
+.top-btn.active{background:rgba(248,113,113,.35);border-color:rgba(248,113,113,.7);color:#fca5a5;animation:pulse .8s ease-in-out infinite alternate}
+@keyframes pulse{from{box-shadow:0 0 0 rgba(248,113,113,0)}to{box-shadow:0 0 8px rgba(248,113,113,.6)}}
 
 /* Status banners */
 #feverBanner,#freezeBanner{display:none;text-align:center;font-size:.88rem;font-weight:700;padding:4px;flex-shrink:0}
@@ -252,6 +254,7 @@ body{
     <span id="situationVal" style="font-size:.85rem;color:#a78bfa;margin-left:4px">—</span>
     <div class="spacer"></div>
     <button class="top-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
+    <button class="top-btn" id="voiceBtn" onclick="toggleVoice()">🎤</button>
     <button class="top-btn" onclick="confirmQuit()">■ 종료</button>
   </div>
   <div id="feverBanner">🔥 FEVER TIME! 피버 타임! 🔥</div>
@@ -1024,7 +1027,10 @@ function setupWebSpeech(){
     recognition.onerror=e=>{
       // not-allowed = 권한 거부 or file:// 차단 → 받아쓰기 모드만 유지
       if(e.error==='not-allowed'||e.error==='service-not-allowed'){
-        setFeedback('🎤 마이크 차단됨 — <span style="color:#ffd700">Safari로 열면 바로 작동</span>합니다 (Chrome은 localhost 필요)');
+        voiceActive=false;
+        const btn=document.getElementById('voiceBtn');
+        if(btn){btn.textContent='🎤';btn.classList.remove('active');}
+        setFeedback('🎤 마이크 권한을 허용해주세요 (브라우저 주소창 옆 🔒 아이콘)');
       }
       if(e.error==='aborted'&&voiceActive) setTimeout(()=>{try{recognition&&recognition.start();}catch(e){}},300);
     };
@@ -1044,17 +1050,18 @@ function toggleVoice(){
     const isFile=location.protocol==='file:';
 
     if(SR&&!isFile){
-      // localhost/HTTPS 또는 Safari(file:// 허용): Web Speech API
       if(!recognition) setupWebSpeech();
       try{ recognition&&recognition.start(); }catch(e){}
-      setFeedback('🎤 음성 인식 켜짐 — 한글 발음으로 말하세요');
+      setFeedback('🎤 마이크 켜짐 — 한글 발음으로 말하세요');
     } else if(SR&&isFile){
-      // Chrome file:// → Safari 권장
       if(!recognition) setupWebSpeech();
       try{ recognition&&recognition.start(); }catch(e){}
-      setFeedback('🎤 Chrome + file:// 는 마이크 차단됨 — <span style="color:#ffd700">Safari로 열면 바로 작동</span>합니다');
+      setFeedback('🎤 마이크 켜짐');
     } else {
-      setFeedback('🎤 이 브라우저는 음성 미지원 — Safari 또는 Chrome(localhost) 사용');
+      voiceActive=false;
+      const btn=document.getElementById('voiceBtn');
+      if(btn){btn.textContent='🎤';btn.classList.remove('active');}
+      setFeedback('🎤 이 브라우저는 음성 미지원 — Chrome 또는 Safari 사용');
     }
 
   } else {
@@ -1076,10 +1083,13 @@ function matchVoice(text){
       bestY=b.y; best=b;
     }
   }
+  gameInput.value=text;
   if(best){
-    gameInput.value=text;
-    setTimeout(()=>{if(gameInput.value===text)gameInput.value='';},700);
+    setTimeout(()=>{if(gameInput.value===text)gameInput.value='';},600);
     clearBlock(best);
+  } else {
+    gameInput.classList.add('wrong');
+    setTimeout(()=>{gameInput.classList.remove('wrong');if(gameInput.value===text)gameInput.value='';},600);
   }
 }
 
